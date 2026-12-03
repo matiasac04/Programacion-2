@@ -1,43 +1,44 @@
-require("dotenv").config();
-const nodemailer = require("nodemailer");
+require("dotenv").config(); // carga las variables del .env
+const nodemailer = require("nodemailer"); // trae la librería para mandar mails
 
-const transporter = nodemailer.createTransport({
-  service: "gmail",
+const transporter = nodemailer.createTransport({ // crea el transportador de mails
+  service: "gmail", // usa Gmail
   auth: {
-    user: process.env.GMAIL_USER,
-    pass: process.env.GMAIL_APP_PASS,
+    user: process.env.GMAIL_USER, // usuario de Gmail
+    pass: process.env.GMAIL_APP_PASS, // contraseña de aplicación de Gmail
   },
 });
 
-async function enviarMail({ para, asunto, html }) {
-  if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASS) {
-    throw new Error("Faltan GMAIL_USER / GMAIL_APP_PASS en el .env del server.");
+async function enviarMail({ para, asunto, html }) { // manda un mail
+  if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASS) { // si faltan las credenciales...
+    throw new Error("Faltan GMAIL_USER / GMAIL_APP_PASS en el .env del server."); // corta con un error claro
   }
-  await transporter.sendMail({
-    from: `"Barberia" <${process.env.GMAIL_USER}>`,
-    to: para,
-    subject: asunto,
-    html,
+  await transporter.sendMail({ // envía el correo
+    from: `"Barberia" <${process.env.GMAIL_USER}>`, // remitente
+    to: para, // destinatario
+    subject: asunto, // asunto
+    html, // cuerpo HTML
   });
 }
 
-function formatearFecha(fecha) {
-  return new Intl.DateTimeFormat("es-AR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(`${fecha}T00:00:00`));
+function formatearFecha(fecha) { // convierte una fecha a texto legible
+  return new Intl.DateTimeFormat("es-AR", { // usa el formato de Argentina
+    weekday: "long", // día de la semana
+    day: "numeric", // día
+    month: "long", // mes
+    year: "numeric", // año
+  }).format(new Date(`${fecha}T00:00:00`)); // arma la fecha y la formatea
 }
 
-function htmlConfirmacionTurno({ cliente, servicio, profesional, fecha, hora, precio, duracion }) {
-  const fechaLegible = formatearFecha(fecha);
-  const precioArs = Number(precio).toLocaleString("es-AR", {
-    style: "currency",
-    currency: "ARS",
-    minimumFractionDigits: 0,
+function htmlConfirmacionTurno({ cliente, servicio, profesional, fecha, hora, precio, duracion }) { // arma el HTML del mail de confirmación
+  const fechaLegible = formatearFecha(fecha); // pasa la fecha a texto
+  const precioArs = Number(precio).toLocaleString("es-AR", { // formatea el precio en pesos
+    style: "currency", // con símbolo de moneda
+    currency: "ARS", // pesos argentinos
+    minimumFractionDigits: 0, // sin centavos
   });
 
+  // Arma el HTML del mail con los datos del turno.
   return `
   <div style="font-family: Arial, Helvetica, sans-serif; background:#f4f4f4; padding:24px;">
     <div style="max-width:520px; margin:auto; background:#ffffff; border-radius:8px; padding:32px; color:#222222;">
@@ -58,7 +59,8 @@ function htmlConfirmacionTurno({ cliente, servicio, profesional, fecha, hora, pr
   </div>`;
 }
 
-function htmlRecuperacionPassword({ nombre, enlace }) {
+function htmlRecuperacionPassword({ nombre, enlace }) { // arma el HTML del mail de recuperación
+  // El link viene armado desde rutasSesion.js con el token de recuperación.
   return `
   <div style="font-family: Arial, Helvetica, sans-serif; background:#f4f4f4; padding:24px;">
     <div style="max-width:520px; margin:auto; background:#ffffff; border-radius:8px; padding:32px; color:#222222;">
@@ -73,4 +75,4 @@ function htmlRecuperacionPassword({ nombre, enlace }) {
   </div>`;
 }
 
-module.exports = { enviarMail, htmlConfirmacionTurno, htmlRecuperacionPassword, formatearFecha };
+module.exports = { enviarMail, htmlConfirmacionTurno, htmlRecuperacionPassword, formatearFecha }; // exporta las funciones
